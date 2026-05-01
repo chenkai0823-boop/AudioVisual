@@ -1,0 +1,55 @@
+<view class="header">
+  <view class="date-info">
+    <text class="weekday">{{weekday}}</text>
+    <text class="date">{{date}}</text>
+  </view>
+</view>
+
+<view class="content">
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-num">{{takenCount}}</text>
+      <text class="stat-label">已服用</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-num">{{totalCount}}</text>
+      <text class="stat-label">总需服用</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item highlight">
+      <text class="stat-num">{{completionRate}}%</text>
+      <text class="stat-label">完成率</text>
+    </view>
+  </view>
+
+  <view class="section-title">今日待服用</view>
+  <view class="medicine-list" wx:if="{{todayList.length > 0}}">
+    <view class="medicine-card {{item.taken ? 'taken' : ''}} {{item.overdue ? 'overdue' : ''}}" 
+          wx:for="{{todayList}}" wx:key="key">
+      <view class="medicine-icon">{{item.typeIcon}}</view>
+      <view class="medicine-info">
+        <view class="medicine-name">{{item.name}}</view>
+        <view class="medicine-time">{{item.plannedTime}}</view>
+        <view class="medicine-dosage">剂量: {{item.dosage}}{{item.dosageUnit}}</view>
+      </view>
+      <view class="medicine-action">
+        <view wx:if="{{item.taken}}" class="taken-info">
+          <text class="taken-icon">✓</text>
+          <text class="taken-time">{{item.actualTime}}</text>
+        </view>
+        <button wx:else class="take-btn {{item.overdue ? 'disabled' : ''}}" 
+                disabled="{{item.overdue}}" 
+                bindtap="onTake" data-item="{{item}}">
+          {{item.overdue ? '已逾期' : '确认服用'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <text class="icon">💊</text>
+    <text class="text">暂无待服药品</text>
+    <button class="add-btn" bindtap="goToMedicines">去添加药品</button>
+  </view>
+</view>

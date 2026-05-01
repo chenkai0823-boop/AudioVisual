@@ -1,0 +1,143 @@
+<view class="content">
+  <button class="add-btn" bindtap="showAddModal">+ 添加药品</button>
+
+  <view class="section-title">我的药品</view>
+  <view class="medicine-list" wx:if="{{medicines.length > 0}}">
+    <view class="medicine-card" wx:for="{{medicines}}" wx:key="id">
+      <view class="medicine-icon">{{item.typeIcon}}</view>
+      <view class="medicine-info">
+        <view class="medicine-name">{{item.name}}</view>
+        <view class="medicine-time">{{item.times.join(', ')}}</view>
+        <view class="medicine-dosage" style="color: {{item.currentStock <= item.warningStock ? '#ff4444' : '#4CAF50'}}">
+          库存: {{item.currentStock}}{{item.dosageUnit}}
+          <text wx:if="{{item.currentStock <= item.warningStock}}"> ⚠️ 需补货</text>
+        </view>
+      </view>
+      <view class="action-btns">
+        <button class="action-btn edit" bindtap="editMedicine" data-id="{{item.id}}">编辑</button>
+        <button class="action-btn refill" bindtap="showRefillModal" data-id="{{item.id}}">补货</button>
+        <button class="action-btn delete" bindtap="deleteMedicine" data-id="{{item.id}}">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <text class="icon">💊</text>
+    <text class="text">还没有添加药品</text>
+  </view>
+</view>
+
+<view class="modal {{showAddModal ? 'show' : ''}}" bindtap="hideAddModal">
+  <view class="modal-content" catchtap="preventClose">
+    <view class="modal-header">
+      <text class="modal-title">{{isEdit ? '编辑药品' : '添加药品'}}</text>
+      <text class="close-btn" bindtap="hideAddModal">×</text>
+    </view>
+    <scroll-view scroll-y class="modal-body">
+      <view class="form-group">
+        <text class="label">药品名称</text>
+        <input class="input" placeholder="如：感冒药" value="{{form.name}}" bindinput="onNameInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">药品类型</text>
+        <view class="type-select">
+          <view class="type-btn {{form.type === 'pill' ? 'selected' : ''}}" 
+                bindtap="selectType" data-type="pill">
+            <text class="type-icon">💊</text>
+            <text class="type-name">药丸</text>
+          </view>
+          <view class="type-btn {{form.type === 'capsule' ? 'selected' : ''}}" 
+                bindtap="selectType" data-type="capsule">
+            <text class="type-icon">💊</text>
+            <text class="type-name">胶囊</text>
+          </view>
+          <view class="type-btn {{form.type === 'liquid' ? 'selected' : ''}}" 
+                bindtap="selectType" data-type="liquid">
+            <text class="type-icon">🧴</text>
+            <text class="type-name">冲剂</text>
+          </view>
+          <view class="type-btn {{form.type === 'injection' ? 'selected' : ''}}" 
+                bindtap="selectType" data-type="injection">
+            <text class="type-icon">💉</text>
+            <text class="type-name">注射</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="label">服药时间</text>
+        <view class="time-list">
+          <view class="time-item" wx:for="{{form.times}}" wx:for-item="timeVal" wx:key="index">
+            <picker mode="time" value="{{timeVal}}" start="00:00" end="23:59"
+                    bindchange="onTimeChange" data-index="{{index}}">
+              <view class="time-picker">{{timeVal}}</view>
+            </picker>
+            <text wx:if="{{form.times.length > 1}}" class="remove-time" 
+                  bindtap="removeTime" data-index="{{index}}">×</text>
+          </view>
+        </view>
+        <button class="add-time-btn" bindtap="addTime">+ 添加时间</button>
+      </view>
+
+      <view class="form-group">
+        <text class="label">每次剂量</text>
+        <view class="dosage-input">
+          <input class="input dosage-num" type="number" placeholder="1" 
+                 value="{{form.dosage}}" bindinput="onDosageInput" />
+          <picker mode="selector" range="{{dosageUnits}}" value="{{dosageUnitIndex}}" 
+                  bindchange="onDosageUnitChange">
+            <view class="dosage-unit">{{form.dosageUnit}}</view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="label">当前库存</text>
+        <input class="input" type="number" placeholder="30" 
+               value="{{form.currentStock}}" bindinput="onStockInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">预警库存</text>
+        <input class="input" type="number" placeholder="5" 
+               value="{{form.warningStock}}" bindinput="onWarningStockInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">备注</text>
+        <input class="input" placeholder="如：饭后服用" 
+               value="{{form.note}}" bindinput="onNoteInput" />
+      </view>
+    </scroll-view>
+
+    <view class="modal-footer">
+      <button class="btn-secondary" bindtap="hideAddModal">取消</button>
+      <button class="btn-primary" bindtap="saveMedicine">{{isEdit ? '保存' : '添加'}}</button>
+    </view>
+  </view>
+</view>
+
+<view class="modal {{showRefillModal ? 'show' : ''}}" bindtap="hideRefillModal">
+  <view class="modal-content small" catchtap="preventClose">
+    <view class="modal-header">
+      <text class="modal-title">补货</text>
+      <text class="close-btn" bindtap="hideRefillModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="refill-info">
+        <text class="refill-name">{{refillMedicine?.name}}</text>
+        <text class="refill-current">当前库存: {{refillMedicine?.currentStock}}{{refillMedicine?.dosageUnit}}</text>
+      </view>
+      <view class="form-group">
+        <text class="label">添加数量</text>
+        <input class="input" type="number" placeholder="30" 
+               value="{{refillAmount}}" bindinput="onRefillAmountInput" />
+      </view>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-secondary" bindtap="hideRefillModal">取消</button>
+      <button class="btn-primary" bindtap="confirmRefill">确认补货</button>
+    </view>
+  </view>
+</view>

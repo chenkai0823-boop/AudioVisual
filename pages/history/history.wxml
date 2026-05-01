@@ -1,0 +1,42 @@
+<view class="content">
+  <view class="calendar">
+    <view class="calendar-header">
+      <button class="cal-nav" bindtap="prevMonth">◀</button>
+      <text class="cal-title">{{year}}年{{month}}月</text>
+      <button class="cal-nav" bindtap="nextMonth">▶</button>
+    </view>
+    <view class="calendar-week">
+      <text>日</text><text>一</text><text>二</text><text>三</text><text>四</text><text>五</text><text>六</text>
+    </view>
+    <view class="calendar-days">
+      <view class="day-cell empty" wx:for="{{emptyDays}}" wx:key="index"></view>
+      <view class="day-cell {{item.isToday ? 'today' : ''}} {{item.isSelected ? 'selected' : ''}} {{item.hasRecord ? 'has-record' : ''}}" 
+            wx:for="{{days}}" wx:key="date"
+            bindtap="selectDate" data-date="{{item.date}}">
+        {{item.day}}
+      </view>
+    </view>
+  </view>
+
+  <view class="section-title">{{selectedDateText}}</view>
+  <view class="history-list" wx:if="{{dayRecords.length > 0}}">
+    <view class="history-item {{item.taken ? '' : 'missed'}}" wx:for="{{dayRecords}}" wx:key="key">
+      <view class="history-icon {{item.taken ? 'taken' : 'missed'}}">
+        {{item.taken ? '✓' : '✗'}}
+      </view>
+      <view class="history-info">
+        <view class="history-name">{{item.name}}</view>
+        <view class="history-detail">
+          计划: {{item.plannedTime}}
+          <text wx:if="{{item.taken}}"> | 实服: {{item.actualTime}}</text>
+          <text wx:else> | 未服用</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <text class="icon">📅</text>
+    <text class="text">当日无服药记录</text>
+  </view>
+</view>

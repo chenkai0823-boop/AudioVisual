@@ -1,0 +1,37 @@
+<view class="content">
+  <view class="big-stats">
+    <view class="big-stat">
+      <text class="big-num">{{streakDays}}</text>
+      <text class="big-label">连续服药天数</text>
+    </view>
+    <view class="big-stat">
+      <text class="big-num">{{weekRate}}%</text>
+      <text class="big-label">本周服药率</text>
+    </view>
+  </view>
+
+  <view class="section-title">本周服药情况</view>
+  <view class="week-chart">
+    <view class="week-item" wx:for="{{weekData}}" wx:key="date">
+      <view class="week-bar">
+        <view class="bar-fill" style="height: {{item.percent}}%"></view>
+      </view>
+      <text class="week-percent">{{item.percent > 0 ? item.percent + '%' : '-'}}</text>
+      <text class="week-day">{{item.label}}</text>
+    </view>
+  </view>
+
+  <view class="section-title" style="color: #ff6b00;">⚠️ 库存预警</view>
+  <view class="warning-list" wx:if="{{lowStockList.length > 0}}">
+    <view class="warning-item" wx:for="{{lowStockList}}" wx:key="id">
+      <view class="warning-left">
+        <text class="warning-icon">{{item.typeIcon}}</text>
+        <text class="warning-name">{{item.name}}</text>
+      </view>
+      <text class="stock-text">{{item.currentStock}}{{item.dosageUnit}}</text>
+    </view>
+  </view>
+  <view class="empty-state warning" wx:else>
+    <text class="text">🎉 库存充足，无需补货</text>
+  </view>
+</view>
