@@ -3,9 +3,13 @@
     <view class="custom-nav">
       <view class="nav-title">统计</view>
     </view>
-    <view class="summary-card card">
+    
+    <uni-card class="summary-card" :is-shadow="false">
       <view class="summary-header">
         <text class="summary-title">{{ currentYear }}年{{ currentMonth }}月</text>
+        <uni-dateformat :date="currentDate" format="yyyy年MM月">
+          <text class="summary-btn">选择月份</text>
+        </uni-dateformat>
         <picker mode="date" :value="currentDate" @change="onDateChange">
           <text class="summary-btn">选择月份</text>
         </picker>
@@ -27,9 +31,9 @@
           <view class="summary-label">结余</view>
         </view>
       </view>
-    </view>
+    </uni-card>
 
-    <view class="chart-card card">
+    <uni-card class="chart-card" :is-shadow="false">
       <view class="chart-title">支出分类</view>
       <view v-if="expenseCategories.length > 0" class="chart-content">
         <view 
@@ -56,9 +60,9 @@
       <view v-else class="empty-chart">
         <text class="empty-text">暂无支出记录</text>
       </view>
-    </view>
+    </uni-card>
 
-    <view class="chart-card card">
+    <uni-card class="chart-card" :is-shadow="false">
       <view class="chart-title">收入分类</view>
       <view v-if="incomeCategories.length > 0" class="chart-content">
         <view 
@@ -85,9 +89,9 @@
       <view v-else class="empty-chart">
         <text class="empty-text">暂无收入记录</text>
       </view>
-    </view>
+    </uni-card>
 
-    <view class="trend-card card">
+    <uni-card class="trend-card" :is-shadow="false">
       <view class="trend-title">收支趋势</view>
       <view class="trend-content">
         <view 
@@ -124,7 +128,8 @@
           <text>收入</text>
         </view>
       </view>
-    </view>
+    </uni-card>
+    
     <CustomTabBar :current="1" />
   </view>
 </template>

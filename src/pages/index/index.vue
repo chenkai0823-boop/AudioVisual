@@ -3,7 +3,8 @@
     <view class="custom-nav">
       <view class="nav-title">记账</view>
     </view>
-    <view class="header-card card">
+    
+    <uni-card class="header-card" :is-shadow="false">
       <view class="month-title">{{ currentMonth }}月收支</view>
       <view class="balance-row">
         <view class="balance-item">
@@ -16,9 +17,9 @@
           <view class="balance-value income">+¥{{ formatNumber(stats.totalIncome) }}</view>
         </view>
       </view>
-    </view>
+    </uni-card>
 
-    <view class="record-form card">
+    <uni-card class="record-form" :is-shadow="false">
       <view class="form-title">记一笔</view>
       <view class="type-tabs">
         <view :class="['type-tab', { active: recordType === 'expense' }]" @click="recordType = 'expense'">支出</view>
@@ -27,7 +28,7 @@
       
       <view class="amount-input-wrap">
         <text class="amount-symbol">¥</text>
-        <input class="amount-input" type="digit" placeholder="0.00" v-model="amount" @input="onAmountInput" />
+        <uni-input class="amount-input" type="digit" placeholder="0.00" v-model="amount" @input="onAmountInput" />
       </view>
 
       <view class="category-grid">
@@ -38,24 +39,29 @@
       </view>
 
       <view class="note-input-wrap">
-        <input class="note-input" placeholder="添加备注..." v-model="note" />
+        <uni-input class="note-input" placeholder="添加备注..." v-model="note" />
       </view>
 
-      <button class="submit-btn btn-primary" :disabled="!canSubmit" @click="submitRecord">保存</button>
-    </view>
+      <uni-button class="submit-btn" type="primary" :disabled="!canSubmit" @click="submitRecord">保存</uni-button>
+    </uni-card>
 
     <view class="recent-section">
       <view class="section-title">最近记录</view>
-      <view v-if="records.length > 0" class="record-list">
-        <view v-for="record in records.slice(0, 10)" :key="record.id" class="record-item card" @longpress="deleteRecordItem(record.id)">
+      <uni-list v-if="records.length > 0" class="record-list">
+        <uni-list-item 
+          v-for="record in records.slice(0, 10)" 
+          :key="record.id" 
+          class="record-item"
+          @longpress="deleteRecordItem(record.id)"
+        >
           <view class="record-icon" :style="{ backgroundColor: record.category.color + '20' }">{{ record.category.icon }}</view>
           <view class="record-info">
             <view class="record-category">{{ record.category.name }}</view>
             <view class="record-time">{{ record.date }} {{ record.time }}</view>
           </view>
           <view :class="['record-amount', record.type]">{{ record.type === 'expense' ? '-' : '+' }}¥{{ formatNumber(record.amount) }}</view>
-        </view>
-      </view>
+        </uni-list-item>
+      </uni-list>
       <view v-else class="empty-state">
         <text class="empty-icon">📝</text>
         <text class="empty-text">暂无记录</text>
@@ -137,8 +143,9 @@ const deleteRecordItem = (id: string) => {
 
 <style lang="scss" scoped>
 .header-card {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
   color: #ffffff;
+  border-radius: 16rpx;
   
   .month-title {
     font-size: 28rpx;
@@ -224,8 +231,6 @@ const deleteRecordItem = (id: string) => {
       font-weight: 600;
       text-align: left;
       color: #333;
-      border: none;
-      outline: none;
     }
   }
   
@@ -279,8 +284,6 @@ const deleteRecordItem = (id: string) => {
     width: 100%;
     padding: 28rpx;
     font-size: 32rpx;
-    
-    &[disabled] { opacity: 0.5; }
   }
 }
 

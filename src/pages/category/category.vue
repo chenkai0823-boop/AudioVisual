@@ -3,26 +3,29 @@
     <view class="custom-nav">
       <view class="nav-title">分类管理</view>
     </view>
-    <view class="tabs">
-      <view 
-        :class="['tab', { active: activeTab === 'expense' }]" 
-        @click="activeTab = 'expense'"
-      >
-        支出分类
+    
+    <uni-card :is-shadow="false">
+      <view class="tabs">
+        <view 
+          :class="['tab', { active: activeTab === 'expense' }]" 
+          @click="activeTab = 'expense'"
+        >
+          支出分类
+        </view>
+        <view 
+          :class="['tab', { active: activeTab === 'income' }]" 
+          @click="activeTab = 'income'"
+        >
+          收入分类
+        </view>
       </view>
-      <view 
-        :class="['tab', { active: activeTab === 'income' }]" 
-        @click="activeTab = 'income'"
-      >
-        收入分类
-      </view>
-    </view>
+    </uni-card>
 
-    <view class="category-list">
-      <view 
+    <uni-list class="category-list">
+      <uni-list-item 
         v-for="category in currentCategories" 
         :key="category.id"
-        class="category-card card"
+        class="category-card"
         @longpress="showDeleteModal(category)"
       >
         <view class="category-icon-wrap" :style="{ backgroundColor: category.color + '20' }">
@@ -33,25 +36,23 @@
           <text class="category-count">{{ getCategoryCount(category.id) }} 笔记录</text>
         </view>
         <view class="category-arrow">›</view>
-      </view>
-    </view>
+      </uni-list-item>
+    </uni-list>
 
     <view class="add-btn-area">
-      <button class="add-btn btn-primary" @click="showAddModal">
+      <uni-button class="add-btn" type="primary" @click="showAddModal">
         + 添加分类
-      </button>
+      </uni-button>
     </view>
 
-    <view v-if="showDelete" class="modal-mask" @click="showDelete = false">
-      <view class="modal-content" @click.stop>
-        <view class="modal-title">删除分类</view>
-        <view class="modal-desc">删除后，该分类下的所有记录也会被删除，确定要删除吗？</view>
-        <view class="modal-actions">
-          <button class="modal-btn cancel" @click="showDelete = false">取消</button>
-          <button class="modal-btn confirm" @click="confirmDelete">删除</button>
-        </view>
-      </view>
-    </view>
+    <uni-modal 
+      v-if="showDelete" 
+      :show="showDelete" 
+      @confirm="confirmDelete" 
+      @cancel="showDelete = false"
+      title="删除分类"
+      content="删除后，该分类下的所有记录也会被删除，确定要删除吗？"
+    />
 
     <view v-if="showAdd" class="modal-mask" @click="showAdd = false">
       <view class="modal-content add-modal" @click.stop>
@@ -59,7 +60,7 @@
         
         <view class="form-group">
           <text class="form-label">分类名称</text>
-          <input class="form-input" v-model="newCategory.name" placeholder="请输入分类名称" />
+          <uni-input class="form-input" v-model="newCategory.name" placeholder="请输入分类名称" />
         </view>
         
         <view class="form-group">
@@ -90,14 +91,15 @@
         </view>
         
         <view class="modal-actions">
-          <button class="modal-btn cancel" @click="showAdd = false">取消</button>
-          <button 
+          <uni-button class="modal-btn cancel" type="default" @click="showAdd = false">取消</uni-button>
+          <uni-button 
             class="modal-btn confirm" 
+            type="primary"
             :disabled="!newCategory.name"
             @click="confirmAdd"
           >
             添加
-          </button>
+          </uni-button>
         </view>
       </view>
     </view>
